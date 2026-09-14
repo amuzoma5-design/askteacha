@@ -15,9 +15,9 @@ interface AskBody {
 const LOVABLE_MODELS = ["google/gemini-2.5-flash-lite", "openai/gpt-5-nano"] as const;
 const OPENAI_MODELS = ["gpt-4o-mini", "gpt-4o"] as const;
 const GEMINI_MODELS = [
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
   "gemini-2.0-flash",
-  "gemini-1.5-flash-latest",
-  "gemini-1.5-flash",
 ] as const;
 const AI_TIMEOUT_MS = 30_000;
 

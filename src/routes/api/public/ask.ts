@@ -83,13 +83,14 @@ export const Route = createFileRoute("/api/public/ask")({
           : openaiKey
             ? "openai"
             : "lovable";
+        const geminiEndpoint =
+          "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
         const endpoint =
           provider === "gemini"
-            ? "https://generativelanguage.openai.azure.com/v1/chat/completions" // placeholder, overridden below
+            ? geminiEndpoint
             : provider === "openai"
               ? "https://api.openai.com/v1/chat/completions"
               : "https://ai.gateway.lovable.dev/v1/chat/completions";
-        const geminiEndpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
         const models =
           provider === "gemini" ? GEMINI_MODELS : provider === "openai" ? OPENAI_MODELS : LOVABLE_MODELS;
 

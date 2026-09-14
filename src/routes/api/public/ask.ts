@@ -12,13 +12,9 @@ interface AskBody {
   learner?: LearnerPayload;
 }
 
-const LOVABLE_MODELS = ["google/gemini-2.5-flash-lite", "openai/gpt-5-nano"] as const;
+const LOVABLE_MODELS = ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"] as const;
 const OPENAI_MODELS = ["gpt-4o-mini", "gpt-4o"] as const;
-const GEMINI_MODELS = [
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-] as const;
+const GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"] as const;
 const AI_TIMEOUT_MS = 30_000;
 
 const SHEETS_SPREADSHEET_ID = "1TiRqc0658CHn47tY8VbzVMl7moMfZUUGwfekmpKpkeI";
@@ -87,13 +83,14 @@ export const Route = createFileRoute("/api/public/ask")({
           : openaiKey
             ? "openai"
             : "lovable";
+        const geminiEndpoint =
+          "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
         const endpoint =
           provider === "gemini"
-            ? "https://generativelanguage.openai.azure.com/v1/chat/completions" // placeholder, overridden below
+            ? geminiEndpoint
             : provider === "openai"
               ? "https://api.openai.com/v1/chat/completions"
               : "https://ai.gateway.lovable.dev/v1/chat/completions";
-        const geminiEndpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
         const models =
           provider === "gemini" ? GEMINI_MODELS : provider === "openai" ? OPENAI_MODELS : LOVABLE_MODELS;
 

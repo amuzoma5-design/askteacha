@@ -9,7 +9,7 @@ interface Body {
 
 const LOVABLE_MODELS = ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"] as const;
 const OPENAI_MODELS = ["gpt-4o-mini"] as const;
-const GEMINI_MODELS = ["gemini-2.0-flash", "gemini-1.5-flash-latest"] as const;
+const GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"] as const;
 const AI_TIMEOUT_MS = 30_000;
 
 const CORS_HEADERS = {

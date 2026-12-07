@@ -14,7 +14,7 @@ interface AskBody {
 
 const LOVABLE_MODELS = ["google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"] as const;
 const OPENAI_MODELS = ["gpt-4o-mini", "gpt-4o"] as const;
-const GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"] as const;
+const GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.6-flash"] as const;
 const AI_TIMEOUT_MS = 30_000;
 
 const SHEETS_SPREADSHEET_ID = "1TiRqc0658CHn47tY8VbzVMl7moMfZUUGwfekmpKpkeI";

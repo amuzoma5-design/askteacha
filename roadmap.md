@@ -1,0 +1,2 @@
+- [ ] Verify Gemini Developer API model IDs and compatible endpoint, update AskTeacha AI model configuration, and run a production build.
+- [ ] Provide the user a presentation-ready summary of current AskTeacha features, including admin capabilities, plus focused future ideas.

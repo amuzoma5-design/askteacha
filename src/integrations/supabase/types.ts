@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -19,15 +19,16 @@ export type Database = {
           action: string
           admin_id: string
           created_at: string
-          detail: Json
+          detail: NonNullable<Json>
           id: string
           target_user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id: string
           created_at?: string
-          detail?: Json
+          detail?: NonNullable<Json>
           id?: string
           target_user_id: string
         }
@@ -35,7 +36,7 @@ export type Database = {
           action?: string
           admin_id?: string
           created_at?: string
-          detail?: Json
+          detail?: NonNullable<Json>
           id?: string
           target_user_id?: string
         }
@@ -50,6 +51,7 @@ export type Database = {
           total: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -70,7 +72,7 @@ export type Database = {
       }
       notebook_entries: {
         Row: {
-          answer: Json
+          answer: NonNullable<Json>
           created_at: string
           id: string
           key_mistake: string | null
@@ -80,8 +82,9 @@ export type Database = {
           subject: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          answer?: Json
+          answer?: NonNullable<Json>
           created_at?: string
           id?: string
           key_mistake?: string | null
@@ -92,7 +95,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          answer?: Json
+          answer?: NonNullable<Json>
           created_at?: string
           id?: string
           key_mistake?: string | null
@@ -126,6 +129,7 @@ export type Database = {
           updated_at: string
           weak_subjects: string[]
         }
+        ComputedFields: never
         Insert: {
           career_goal?: string | null
           class_level?: string
@@ -172,7 +176,7 @@ export type Database = {
       }
       question_history: {
         Row: {
-          answer: Json
+          answer: NonNullable<Json>
           created_at: string
           id: string
           local_id: string | null
@@ -180,8 +184,9 @@ export type Database = {
           subject: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          answer?: Json
+          answer?: NonNullable<Json>
           created_at?: string
           id?: string
           local_id?: string | null
@@ -190,7 +195,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          answer?: Json
+          answer?: NonNullable<Json>
           created_at?: string
           id?: string
           local_id?: string | null
@@ -212,6 +217,7 @@ export type Database = {
           status: Database["public"]["Enums"]["sub_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           approved_by?: string | null
@@ -250,6 +256,7 @@ export type Database = {
           subscription_start_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -285,6 +292,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           feature: string
@@ -306,6 +314,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string

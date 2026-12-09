@@ -205,6 +205,89 @@ export type Database = {
         }
         Relationships: []
       }
+      study_plans: {
+        Row: {
+          created_at: string
+          exam_date: string
+          hours_per_day: number
+          id: string
+          last_generated_on: string | null
+          mode: string
+          topic_queue: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exam_date: string
+          hours_per_day?: number
+          id?: string
+          last_generated_on?: string | null
+          mode?: string
+          topic_queue?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          exam_date?: string
+          hours_per_day?: number
+          id?: string
+          last_generated_on?: string | null
+          mode?: string
+          topic_queue?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      study_tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          kind: string
+          minutes: number
+          params: NonNullable<Json>
+          plan_date: string
+          status: string
+          subject: string
+          title: string
+          topic: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          minutes?: number
+          params?: NonNullable<Json>
+          plan_date: string
+          status?: string
+          subject?: string
+          title?: string
+          topic?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          minutes?: number
+          params?: NonNullable<Json>
+          plan_date?: string
+          status?: string
+          subject?: string
+          title?: string
+          topic?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           amount: number

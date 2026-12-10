@@ -1,10 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { studentDossier, type LearnerPayload } from "@/lib/tutor-prompt";
-
-const LOVABLE_MODELS = ["google/gemini-2.5-flash-lite", "openai/gpt-5-nano"] as const;
-const OPENAI_MODELS = ["gpt-4o-mini", "gpt-4o"] as const;
-const GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.6-flash"] as const;
-const AI_TIMEOUT_MS = 30_000;
+import { callTutorTool, type TutorToolDefinition } from "@/lib/tutor-ai.server";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -19,7 +15,7 @@ function json(payload: unknown, status = 200) {
   });
 }
 
-const tool = {
+const tool: TutorToolDefinition = {
   type: "function",
   function: {
     name: "deliver_guidance",
@@ -59,35 +55,11 @@ const tool = {
   },
 };
 
-function parseGuidance(data: any) {
-  const args = data?.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
-  if (!args) return null;
-  if (typeof args === "object") return args;
-  try {
-    return JSON.parse(args);
-  } catch {
-    return null;
-  }
-}
-
 export const Route = createFileRoute("/api/public/guide")({
   server: {
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS_HEADERS }),
       POST: async ({ request }) => {
-        const geminiKey = process.env.GEMINI_API_KEY;
-        const openaiKey = process.env.OPENAI_API_KEY;
-        const lovableKey = process.env.LOVABLE_API_KEY;
-        const key = geminiKey || openaiKey || lovableKey;
-        if (!key) return json({ error: "AI is not configured yet." }, 500);
-
-        const endpoint = geminiKey
-          ? "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-          : openaiKey
-            ? "https://api.openai.com/v1/chat/completions"
-            : "https://ai.gateway.lovable.dev/v1/chat/completions";
-        const models = geminiKey ? GEMINI_MODELS : openaiKey ? OPENAI_MODELS : LOVABLE_MODELS;
-
         let learner: LearnerPayload = {};
         try {
           const body = (await request.json()) as { learner?: LearnerPayload };
@@ -103,55 +75,14 @@ ${studentDossier(learner)}
 Give them a short, practical plan for today. Be specific to THIS student — their weak subjects, saved mistakes, exam timeline and career goal. No generic advice.
 You MUST respond by calling the tool 'deliver_guidance'. Do not write text outside the tool call.`;
 
-        let lastError = "Could not build your plan right now.";
-
-        for (const model of models) {
-          const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
-          try {
-            const upstream = await fetch(endpoint, {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${key}`,
-                "Content-Type": "application/json",
-              },
-              signal: controller.signal,
-              body: JSON.stringify({
-                model,
-                messages: [
-                  { role: "system", content: system },
-                  { role: "user", content: "What should I focus on today?" },
-                ],
-                tools: [tool],
-                tool_choice: { type: "function", function: { name: "deliver_guidance" } },
-              }),
-            });
-
-            if (!upstream.ok) {
-              const text = await upstream.text();
-              if (upstream.status === 429)
-                return json({ error: "Too many requests. Please wait a moment." }, 429);
-              if (upstream.status === 402)
-                return json({ error: "AI credits exhausted." }, 402);
-              lastError = `AI request failed (${upstream.status}).`;
-              console.error("guide error", model, upstream.status, text.slice(0, 300));
-              continue;
-            }
-
-            const parsed = parseGuidance(await upstream.json());
-            if (parsed) return json(parsed);
-            lastError = "No structured guidance from AI.";
-          } catch (error) {
-            lastError =
-              error instanceof Error && error.name === "AbortError"
-                ? "Request timed out."
-                : "Request failed.";
-          } finally {
-            clearTimeout(timeout);
-          }
-        }
-
-        return json({ error: lastError }, 502);
+        const result = await callTutorTool({
+          system,
+          user: "What should I focus on today?",
+          tool,
+          logLabel: "guide error",
+        });
+        if (result.ok) return json(result.data);
+        return json({ error: result.error }, result.status);
       },
     },
   },

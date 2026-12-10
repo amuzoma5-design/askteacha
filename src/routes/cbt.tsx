@@ -1,4 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import {
   ArrowLeft,
   Check,
@@ -16,8 +18,17 @@ import { useAccount } from "@/hooks/useAccount";
 import { LimitDialog, UsageLeft, useMeter } from "@/hooks/useMeter";
 import { addToNotebook } from "@/lib/notebook";
 import { newId } from "@/lib/history";
+import { recordCbtResult } from "@/lib/sync.functions";
+import { completeTask } from "@/lib/study-plan.functions";
+import { localStudyDate, queueStudyCompletion, removeStudyCompletion } from "@/lib/study-plan-client";
+
+const cbtSearchSchema = z.object({
+  subject: z.string().optional(),
+  count: z.number().optional(),
+});
 
 export const Route = createFileRoute("/cbt")({
+  validateSearch: cbtSearchSchema,
   head: () => ({
     meta: [
       { title: "JAMB CBT Simulator — AskTeacha" },
@@ -76,11 +87,18 @@ function fmt(sec: number) {
 
 function CbtSimulator() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
   const { session, loadingSession } = useAccount();
   const meter = useMeter();
+  const recordResult = useServerFn(recordCbtResult);
+  const completeStudyTask = useServerFn(completeTask);
+  const resultRecorded = useRef(false);
   const [stage, setStage] = useState<Stage>("setup");
-  const [subject, setSubject] = useState(SUBJECTS[1]);
-  const [count, setCount] = useState(10);
+  const [subject, setSubject] = useState(() => {
+    const requested = search.subject === "English Language" ? "Use of English" : search.subject;
+    return SUBJECTS.includes(requested ?? "") ? requested! : SUBJECTS[1];
+  });
+  const [count, setCount] = useState(() => LENGTHS.includes(search.count ?? 0) ? search.count! : 10);
   const [minutesPerQ, setMinutesPerQ] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -135,6 +153,7 @@ function CbtSimulator() {
       setCurrent(0);
       setSecondsLeft(qs.length * minutesPerQ * 60);
       submittedRef.current = false;
+      resultRecorded.current = false;
       setStage("exam");
     } catch {
       setError("Network error. Please try again.");
@@ -149,6 +168,17 @@ function CbtSimulator() {
   );
 
   const answeredCount = answers.filter((a) => a !== null).length;
+
+  useEffect(() => {
+    if (stage !== "result" || !questions.length || resultRecorded.current) return;
+    resultRecorded.current = true;
+    void recordResult({ data: { subject, score, total: questions.length } }).catch(() => {});
+    const item = { kind: "cbt" as const, subject: search.subject ?? subject, localDate: localStudyDate() };
+    if (session?.user.id) queueStudyCompletion(session.user.id, item);
+    void completeStudyTask({ data: item }).then(() => {
+      if (session?.user.id) removeStudyCompletion(session.user.id, item);
+    }).catch(() => {});
+  }, [completeStudyTask, questions.length, recordResult, score, search.subject, session?.user.id, stage, subject]);
 
   return (
     <div className="min-h-screen bg-background pb-16">

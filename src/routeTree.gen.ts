@@ -22,6 +22,7 @@ import { Route as NotebookRouteImport } from './routes/notebook'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PastQuestionsRouteImport } from './routes/past-questions'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as StudyPlanRouteImport } from './routes/study-plan'
 import { Route as UpgradeRouteImport } from './routes/upgrade'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
@@ -99,6 +100,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudyPlanRoute = StudyPlanRouteImport.update({
+  id: '/study-plan',
+  path: '/study-plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UpgradeRoute = UpgradeRouteImport.update({
   id: '/upgrade',
   path: '/upgrade',
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/past-questions': typeof PastQuestionsRoute
   '/settings': typeof SettingsRoute
+  '/study-plan': typeof StudyPlanRoute
   '/upgrade': typeof UpgradeRoute
   '/welcome': typeof WelcomeRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/past-questions': typeof PastQuestionsRoute
   '/settings': typeof SettingsRoute
+  '/study-plan': typeof StudyPlanRoute
   '/upgrade': typeof UpgradeRoute
   '/welcome': typeof WelcomeRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
@@ -225,6 +233,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/past-questions': typeof PastQuestionsRoute
   '/settings': typeof SettingsRoute
+  '/study-plan': typeof StudyPlanRoute
   '/upgrade': typeof UpgradeRoute
   '/welcome': typeof WelcomeRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
@@ -253,6 +262,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/past-questions'
     | '/settings'
+    | '/study-plan'
     | '/upgrade'
     | '/welcome'
     | '/.mcp/list-tools'
@@ -279,6 +289,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/past-questions'
     | '/settings'
+    | '/study-plan'
     | '/upgrade'
     | '/welcome'
     | '/.mcp/list-tools'
@@ -305,6 +316,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/past-questions'
     | '/settings'
+    | '/study-plan'
     | '/upgrade'
     | '/welcome'
     | '/.mcp/list-tools'
@@ -332,6 +344,7 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   PastQuestionsRoute: typeof PastQuestionsRoute
   SettingsRoute: typeof SettingsRoute
+  StudyPlanRoute: typeof StudyPlanRoute
   UpgradeRoute: typeof UpgradeRoute
   WelcomeRoute: typeof WelcomeRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
@@ -438,6 +451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/study-plan': {
+      id: '/study-plan'
+      path: '/study-plan'
+      fullPath: '/study-plan'
+      preLoaderRoute: typeof StudyPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/upgrade': {
       id: '/upgrade'
       path: '/upgrade'
@@ -532,6 +552,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   PastQuestionsRoute: PastQuestionsRoute,
   SettingsRoute: SettingsRoute,
+  StudyPlanRoute: StudyPlanRoute,
   UpgradeRoute: UpgradeRoute,
   WelcomeRoute: WelcomeRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,

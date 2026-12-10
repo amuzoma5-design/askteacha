@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { z } from "zod";
 import { ArrowLeft, BookmarkX, CheckCheck, NotebookPen, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
@@ -12,7 +13,10 @@ import {
   type NotebookItem,
 } from "@/lib/notebook";
 
+const notebookSearchSchema = z.object({ subject: z.string().optional() });
+
 export const Route = createFileRoute("/notebook")({
+  validateSearch: notebookSearchSchema,
   head: () => ({
     meta: [
       { title: "Error Notebook — AskTeacha" },
@@ -35,6 +39,7 @@ export const Route = createFileRoute("/notebook")({
 
 function Notebook() {
   const navigate = useNavigate();
+  const { subject: subjectFilter } = Route.useSearch();
   const { session, loadingSession } = useAccount();
   const [items, setItems] = useState<NotebookItem[]>([]);
 
@@ -55,7 +60,7 @@ function Notebook() {
     setItems([]);
   };
 
-  const groups = groupBySubject(items);
+  const groups = groupBySubject(items).filter(([subject]) => !subjectFilter || subject === subjectFilter);
   const reviewed = items.filter((i) => i.reviewedAt).length;
 
   return (
@@ -81,6 +86,12 @@ function Notebook() {
       </header>
 
       <main className="mx-auto w-full max-w-md px-4 py-5">
+        {subjectFilter && items.length > 0 && (
+          <div className="mb-4 flex items-center justify-between rounded-xl bg-primary/10 px-3 py-2 text-xs font-semibold text-primary">
+            <span>Showing {subjectFilter}</span>
+            <Link to="/notebook" search={{ subject: undefined }} className="underline">Show all</Link>
+          </div>
+        )}
         {items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center">
             <NotebookPen className="mx-auto h-8 w-8 text-muted-foreground" />

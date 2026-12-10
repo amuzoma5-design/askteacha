@@ -1,2 +1,7 @@
-- [ ] Verify Gemini Developer API model IDs and compatible endpoint, update AskTeacha AI model configuration, and run a production build.
-- [ ] Provide the user a presentation-ready summary of current AskTeacha features, including admin capabilities, plus focused future ideas.
+# Study Plan agent
+
+- [ ] Remove the unused Drizzle setup and packages; keep Vitest as a dev dependency.
+- [ ] Add authenticated Study Plan server functions with shared tutor AI fallback.
+- [ ] Add the cached Study Plan page and Home Today card, including offline completion sync.
+- [ ] Pre-fill practice screens and auto-complete matching CBT and past-question tasks.
+- [ ] Run Study Plan tests, production build, and an end-to-end browser check.

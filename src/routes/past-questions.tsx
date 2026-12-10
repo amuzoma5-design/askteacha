@@ -1,12 +1,23 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { ArrowLeft, BookMarked, Loader2, Sparkles, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { apiUrl } from "@/lib/api-base";
 import { useAccount } from "@/hooks/useAccount";
 import { LimitDialog, UsageLeft, useMeter } from "@/hooks/useMeter";
+import { completeTask } from "@/lib/study-plan.functions";
+import { localStudyDate, queueStudyCompletion, removeStudyCompletion } from "@/lib/study-plan-client";
+
+const pastQuestionsSearchSchema = z.object({
+  subject: z.string().optional(),
+  exam: z.string().optional(),
+  count: z.number().optional(),
+});
 
 export const Route = createFileRoute("/past-questions")({
+  validateSearch: pastQuestionsSearchSchema,
   head: () => ({
     meta: [
       { title: "Past Questions — AskTeacha" },
@@ -43,10 +54,13 @@ type Exam = (typeof EXAMS)[number];
 
 function PastQuestions() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
   const { session, loadingSession } = useAccount();
   const meter = useMeter();
-  const [exam, setExam] = useState<Exam>("WAEC");
-  const [subject, setSubject] = useState(SUBJECTS[0]);
+  const completeStudyTask = useServerFn(completeTask);
+  const [exam, setExam] = useState<Exam>(() => EXAMS.includes(search.exam as Exam) ? search.exam as Exam : "WAEC");
+  const [subject, setSubject] = useState(() => SUBJECTS.includes(search.subject ?? "") ? search.subject! : SUBJECTS[0]);
+  const [count] = useState(() => Math.max(1, Math.min(10, Math.round(search.count ?? 6))));
   const [year, setYear] = useState("Any");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +86,7 @@ function PastQuestions() {
           examType: exam,
           subject,
           year: year === "Any" ? "" : year,
-          count: 6,
+          count,
         }),
       });
       const data = await res.json();
@@ -80,6 +94,14 @@ function PastQuestions() {
         setError(data?.error ?? "Could not load questions.");
       } else {
         setQuestions(data.questions ?? []);
+        const item = { kind: "past_questions" as const, subject, localDate: localStudyDate() };
+        if (session?.user.id) queueStudyCompletion(session.user.id, item);
+        try {
+          await completeStudyTask({ data: item });
+          if (session?.user.id) removeStudyCompletion(session.user.id, item);
+        } catch {
+          // The queued completion syncs the next time the plan is opened.
+        }
       }
     } catch {
       setError("Network error. Please try again.");
